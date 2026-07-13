@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cinematic Radar Clock</title>
+  <style>
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      background: #111;
+      font-family: Arial, sans-serif;
+      color: white;
+    }
+
+    .watch {
+      width: 340px;
+      height: 340px;
+      border-radius: 50%;
+      background: #000;
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      box-shadow: inset 0 0 20px rgba(255, 255, 255, 0.1);
+      overflow: hidden;
+    }
+
+    /* ===== RADAR BEAMS ===== */
+    .minute-radar, .minute-radar-glow,
+    .minute-radar-opposite, .second-radar,
+    .second-radar-glow, .second-radar-opposite {
+      position: absolute;
+      border-radius: 50%;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) rotate(0deg);
+    }
+
+    /* Minute hand beam */
+    .minute-radar {
+      width: 250px;
+      height: 250px;
+      background: conic-gradient(
+        rgba(0, 255, 234, 0) 0deg,
+        rgba(0, 255, 234, 0.2) 20deg,
+        rgba(0, 255, 234, 0.6) 40deg,
+        rgba(0, 255, 234, 1) 60deg,
+        rgba(0, 255, 234, 0) 61deg
+      );
+    }
+
+    /* Minute glow trail */
+    .minute-radar-glow {
+      width: 250px;
+      height: 250px;
+      filter: blur(12px);
+      opacity: 0.25;
+      background: conic-gradient(
+        rgba(0, 255, 234, 0) 0deg,
+        rgba(0, 255, 234, 0.05) 30deg,
+        rgba(0, 255, 234, 0.15) 60deg,
+        rgba(0, 255, 234, 0.2) 80deg,
+        rgba(0, 255, 234, 0) 81deg
+      );
+    }
+
+    /* Opposite fading echo (minute) */
+    .minute-radar-opposite {
+      width: 250px;
+      height: 250px;
+      filter: blur(6px);
+      opacity: 0.5;
+      animation: fadeTrail 4s linear infinite;
+      background: conic-gradient(
+        rgba(0, 255, 234, 0) 0deg,
+        rgba(0, 255, 234, 0.05) 20deg,
+        rgba(0, 255, 234, 0.1) 35deg,
+        rgba(0, 255, 234, 0.15) 50deg,
+        rgba(0, 255, 234, 0) 51deg
+      );
+    }
+
+    /* Second hand beam */
+    .second-radar {
+      width: 300px;
+      height: 300px;
+      background: conic-gradient(
+        rgba(255, 0, 255, 0) 0deg,
+        rgba(255, 0, 255, 0.2) 15deg,
+        rgba(255, 0, 255, 0.6) 30deg,
+        rgba(255, 0, 255, 1) 50deg,
+        rgba(255, 0, 255, 0) 51deg
+      );
+    }
+
+    /* Second glow trail */
+    .second-radar-glow {
+      width: 300px;
+      height: 300px;
+      filter: blur(12px);
+      opacity: 0.25;
+      background: conic-gradient(
+        rgba(255, 0, 255, 0) 0deg,
+        rgba(255, 0, 255, 0.05) 20deg,
+        rgba(255, 0, 255, 0.15) 40deg,
+        rgba(255, 0, 255, 0.2) 60deg,
+        rgba(255, 0, 255, 0) 61deg
+      );
+    }
+
+    /* Opposite fading echo (second) */
+    .second-radar-opposite {
+      width: 300px;
+      height: 300px;
+      filter: blur(6px);
+      opacity: 0.5;
+      animation: fadeTrail 3s linear infinite;
+      background: conic-gradient(
+        rgba(255, 0, 255, 0) 0deg,
+        rgba(255, 0, 255, 0.05) 15deg,
+        rgba(255, 0, 255, 0.1) 30deg,
+        rgba(255, 0, 255, 0.15) 45deg,
+        rgba(255, 0, 255, 0) 46deg
+      );
+    }
+
+    /* Trail fading animation */
+    @keyframes fadeTrail {
+      0%   { opacity: 0.5; }
+      50%  { opacity: 0.3; }
+      100% { opacity: 0; }
+    }
+
+    /* ===== PULSING DOTS ===== */
+    .beam-dot {
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      animation: pulse 1.5s infinite;
+      z-index: 2;
+    }
+
+    .minute-dot {
+      background: cyan;
+      box-shadow: 0 0 15px rgba(0, 255, 234, 0.8);
+    }
+
+    .second-dot {
+      background: magenta;
+      box-shadow: 0 0 15px rgba(255, 0, 255, 0.8);
+    }
+
+    /* Dot comet tails */
+    .dot-tail {
+      position: absolute;
+      width: 60px;
+      height: 6px;
+      border-radius: 50%;
+      transform: translate(-50%, -50%) rotate(0deg);
+      filter: blur(6px);
+      opacity: 0.6;
+      z-index: 1;
+    }
+
+    .minute-tail {
+      background: linear-gradient(90deg,
+        rgba(0, 255, 234, 0.6),
+        rgba(0, 255, 234, 0));
+    }
+
+    .second-tail {
+      background: linear-gradient(90deg,
+        rgba(255, 0, 255, 0.6),
+        rgba(255, 0, 255, 0));
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+      50% { transform: translate(-50%, -50%) scale(1.5); opacity: 0.6; }
+    }
+
+    /* ===== TIME DISPLAY ===== */
+    .time-display {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      z-index: 3;
+      position: relative;
+    }
+
+    .hour {
+      font-size: 80px;
+      font-weight: bold;
+    }
+
+    .min-sec {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      font-size: 22px;
+      line-height: 1.2;
+      opacity: 0.85;
+    }
+  </style>
+</head>
+<body>
+  <div class="watch">
+    <!-- Minute beam + glow + opposite -->
+    <div class="minute-radar" id="minute-radar"></div>
+    <div class="minute-radar-glow" id="minute-radar-glow"></div>
+    <div class="minute-radar-opposite" id="minute-radar-opposite"></div>
+    <!-- Minute beam tip + tail -->
+    <div class="beam-dot minute-dot" id="minute-dot"></div>
+    <div class="dot-tail minute-tail" id="minute-tail"></div>
+
+    <!-- Second beam + glow + opposite -->
+    <div class="second-radar" id="second-radar"></div>
+    <div class="second-radar-glow" id="second-radar-glow"></div>
+    <div class="second-radar-opposite" id="second-radar-opposite"></div>
+    <!-- Second beam tip + tail -->
+    <div class="beam-dot second-dot" id="second-dot"></div>
+    <div class="dot-tail second-tail" id="second-tail"></div>
+
+    <!-- Time display -->
+    <div class="time-display">
+      <div class="hour" id="hour">10</div>
+      <div class="min-sec">
+        <div id="minute">53</div>
+        <div id="second">50</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const hourEl = document.getElementById("hour");
+    const minuteEl = document.getElementById("minute");
+    const secondEl = document.getElementById("second");
+
+    const minuteRadar = document.getElementById("minute-radar");
+    const minuteGlow = document.getElementById("minute-radar-glow");
+    const minuteOpp = document.getElementById("minute-radar-opposite");
+    const minuteDot = document.getElementById("minute-dot");
+    const minuteTail = document.getElementById("minute-tail");
+
+    const secondRadar = document.getElementById("second-radar");
+    const secondGlow = document.getElementById("second-radar-glow");
+    const secondOpp = document.getElementById("second-radar-opposite");
+    const secondDot = document.getElementById("second-dot");
+    const secondTail = document.getElementById("second-tail");
+
+    function updateClock() {
+      const now = new Date();
+      const h = now.getHours();
+      const m = now.getMinutes();
+      const s = now.getSeconds();
+      const ms = now.getMilliseconds();
+
+      hourEl.innerText = h.toString().padStart(2, "0");
+      minuteEl.innerText = m.toString().padStart(2, "0");
+      secondEl.innerText = s.toString().padStart(2, "0");
+
+      const minuteAngle = (m * 6) + (s / 60) * 6;
+      const secondAngle = (s * 6) + (ms / 1000) * 6;
+
+      // Rotate beams + glow + opposite
+      minuteRadar.style.transform =
+        `translate(-50%, -50%) rotate(${minuteAngle}deg)`;
+      minuteGlow.style.transform =
+        `translate(-50%, -50%) rotate(${minuteAngle}deg)`;
+      minuteOpp.style.transform =
+        `translate(-50%, -50%) rotate(${minuteAngle + 180}deg)`;
+
+      secondRadar.style.transform =
+        `translate(-50%, -50%) rotate(${secondAngle}deg)`;
+      secondGlow.style.transform =
+        `translate(-50%, -50%) rotate(${secondAngle}deg)`;
+      secondOpp.style.transform =
+        `translate(-50%, -50%) rotate(${secondAngle + 180}deg)`;
+
+      // Move glowing dots + tails
+      const minuteRadius = 125; // half of 250px
+      const secondRadius = 150; // half of 300px
+
+      const minRad = (minuteAngle - 90) * Math.PI / 180;
+      const secRad = (secondAngle - 90) * Math.PI / 180;
+
+      const minX = 170 + minuteRadius * Math.cos(minRad);
+      const minY = 170 + minuteRadius * Math.sin(minRad);
+
+      const secX = 170 + secondRadius * Math.cos(secRad);
+      const secY = 170 + secondRadius * Math.sin(secRad);
+
+      minuteDot.style.left = `${minX}px`;
+      minuteDot.style.top  = `${minY}px`;
+      minuteTail.style.left = `${minX}px`;
+      minuteTail.style.top  = `${minY}px`;
+      minuteTail.style.transform =
+        `translate(-50%, -50%) rotate(${minuteAngle}deg)`;
+
+      secondDot.style.left = `${secX}px`;
+      secondDot.style.top  = `${secY}px`;
+      secondTail.style.left = `${secX}px`;
+      secondTail.style.top  = `${secY}px`;
+      secondTail.style.transform =
+        `translate(-50%, -50%) rotate(${secondAngle}deg)`;
+    }
+
+    updateClock();
+    setInterval(updateClock, 10);
+  </script>
+</body>
+</html>
